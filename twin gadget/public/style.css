@@ -1,0 +1,263 @@
+/* Custom scrollbar for cart */
+.cart-sidebar::-webkit-scrollbar {
+    width: 8px;
+}
+
+.cart-sidebar::-webkit-scrollbar-track {
+    background: #1f2937;
+}
+
+.cart-sidebar::-webkit-scrollbar-thumb {
+    background: #4b5563;
+    border-radius: 4px;
+}
+
+.cart-sidebar::-webkit-scrollbar-thumb:hover {
+    background: #6b7280;
+}
+
+/* Loading animation */
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #3b82f6;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 20px auto;
+}
+
+/* Product image hover effect */
+.product-image-container {
+    overflow: hidden;
+}
+
+.product-image-container img {
+    transition: transform 0.3s ease;
+}
+
+.product-card:hover .product-image-container img {
+    transform: scale(1.05);
+}
+
+/* Modal animation */
+.modal {
+    animation: fadeIn 0.3s ease-out;
+}
+
+.modal-content {
+    animation: fadeInUp 0.3s ease-out;
+}
+
+/* Button hover effects */
+button {
+    transition: all 0.3s ease;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 1s ease-out forwards;
+}
+
+/* Product card animations */
+.product-card {
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.deal-card {
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+
+/* Offer tag pulse animation */
+.offer-tag {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+/* ============================================ */
+/* RESPONSIVE FIXES FOR MOBILE */
+/* ============================================ */
+
+@media (max-width: 768px) {
+    .container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    
+    h1 {
+        font-size: 2rem !important;
+    }
+    
+    .banner-slide .absolute {
+        left: 0.5rem !important;
+        bottom: 0.5rem !important;
+    }
+    
+    .banner-slide h1 {
+        font-size: 1.25rem !important;
+        margin-bottom: 0.25rem !important;
+    }
+    
+    .banner-slide p {
+        font-size: 0.7rem !important;
+        margin-bottom: 0.5rem !important;
+    }
+    
+    .banner-slide a {
+        padding: 0.4rem 0.8rem !important;
+        font-size: 0.7rem !important;
+    }
+    
+    /* Offer tag mobile fix */
+    .offer-tag {
+        top: 0.5rem !important;
+        right: 0.5rem !important;
+        padding: 0.2rem 0.5rem !important;
+        font-size: 0.65rem !important;
+        white-space: nowrap !important;
+        border-radius: 9999px !important;
+    }
+}
+
+/* ============================================ */
+/* DARK THEME FIXES FOR CART & MODAL */
+/* ============================================ */
+
+/* Cart Sidebar Dark Theme */
+.cart-sidebar {
+    background-color: #1f2937 !important;
+    color: #e5e7eb !important;
+}
+
+.cart-sidebar .text-gray-400 {
+    color: #9ca3af !important;
+}
+
+.cart-sidebar .border-gray-700 {
+    border-color: #374151 !important;
+}
+
+.cart-sidebar button.bg-gray-700 {
+    background-color: #374151 !important;
+}
+
+.cart-sidebar button.bg-gray-700:hover {
+    background-color: #4b5563 !important;
+}
+
+/* Modal Dark Theme */
+.modal {
+    background-color: rgba(0, 0, 0, 0.7) !important;
+}
+
+.modal-content {
+    background-color: #1f2937 !important;
+    color: #e5e7eb !important;
+    border: 1px solid #374151 !important;
+}
+
+.modal-content .text-gray-400 {
+    color: #9ca3af !important;
+}
+
+.modal-content input,
+.modal-content select,
+.modal-content textarea {
+    background-color: #374151 !important;
+    border-color: #4b5563 !important;
+    color: #e5e7eb !important;
+}
+
+.modal-content input:focus,
+.modal-content select:focus,
+.modal-content textarea:focus {
+    border-color: #3b82f6 !important;
+    outline: none !important;
+}
+
+.modal-content input::placeholder,
+.modal-content textarea::placeholder {
+    color: #6b7280 !important;
+}
+
+/* Close button in modals */
+.modal-content .text-gray-400:hover {
+    color: #e5e7eb !important;
+}
+
+/* Cart item background */
+.cart-sidebar .bg-gray-800 {
+    background-color: #1f2937 !important;
+}
+
+/* Checkout form in modal */
+#checkout-modal .modal-content {
+    background-color: #1f2937 !important;
+}
+
+/* Payment details section */
+#payment-details input {
+    background-color: #374151 !important;
+    border-color: #4b5563 !important;
+    color: #e5e7eb !important;
+}
+
+/* Select dropdown options */
+select option {
+    background-color: #374151 !important;
+    color: #e5e7eb !important;
+}
+
+/* Cart total section */
+.cart-sidebar .border-t {
+    border-color: #374151 !important;
+}
+
+/* Scrollbar for cart items */
+#cart-items::-webkit-scrollbar {
+    width: 6px;
+}
+
+#cart-items::-webkit-scrollbar-track {
+    background: #374151;
+    border-radius: 3px;
+}
+
+#cart-items::-webkit-scrollbar-thumb {
+    background: #4b5563;
+    border-radius: 3px;
+}
+
+#cart-items::-webkit-scrollbar-thumb:hover {
+    background: #6b7280;
+}
+@media (max-width: 768px) {
+    .offer-tag {
+        display: none !important;
+    }
+}

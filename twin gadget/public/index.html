@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twin Gadget - Tech Innovations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        @layer components {
+            .nav-link {
+                position: relative;
+            }
+            .nav-link::after {
+                content: '';
+                position: absolute;
+                width: 0;
+                height: 2px;
+                bottom: -0.25rem;
+                left: 0;
+                background-color: #60a5fa;
+                transition: all 0.3s ease;
+            }
+            .nav-link:hover::after {
+                width: 100%;
+            }
+            .banner-slide {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                opacity: 0;
+                transition: opacity 1s ease-in-out;
+                background-size: cover;
+                background-position: center;
+            }
+            .banner-slide.active {
+                opacity: 1;
+            }
+            .product-card {
+                transition: transform 0.3s ease;
+            }
+            .product-card:hover {
+                transform: translateY(-0.5rem);
+                box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            }
+            .deal-card {
+                transition: all 0.5s ease;
+            }
+            .deal-card:hover {
+                box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+                border-color: #60a5fa;
+            }
+        }
+    
+        .offer-tag {
+            animation: pulse 2s infinite;
+        }
+    
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .product-card {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        .deal-card {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        .fade-in {
+            animation: fadeIn 1s ease-out forwards;
+        }
+        
+        /* Cart Sidebar Styles */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: #1f2937;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+        }
+        
+        .cart-sidebar.open {
+            right: 0;
+        }
+        
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .cart-overlay.open {
+            display: block;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.open {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: #1f2937;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid #374151;
+        }
+        
+        @media (max-width: 640px) {
+            .cart-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+    <!-- Free Shipping Banner -->
+    <div class="bg-blue-600 text-white text-center py-3 font-bold text-sm">
+        FREE SHIPPING ALL OVER PAKISTAN | CASH ON DELIVERY AVAILABLE
+    </div>
+    
+    <!-- Header with Navigation -->
+    <header class="bg-gray-800 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-5 flex justify-between items-center py-4">
+            <div class="w-40">
+                <img src="https://i.ibb.co/YFHzBJhm/logo.png"" alt="Twin Gadget Logo" class="h-12" onerror="this.src='https://via.placeholder.com/120x48?text=Twin+Gadget'">
+            </div>
+            
+            <nav class="hidden md:block">
+                <ul class="flex space-x-8">
+                    <li><a href="#home" class="nav-link text-gray-300 hover:text-blue-400 font-medium">Home</a></li>
+                    <li><a href="#products" class="nav-link text-gray-300 hover:text-blue-400 font-medium">Products</a></li>
+                    <li><a href="#deals" class="nav-link text-gray-300 hover:text-blue-400 font-medium">Deals</a></li>
+                    <li><a href="#about" class="nav-link text-gray-300 hover:text-blue-400 font-medium">About</a></li>
+                    <li><a href="#contact" class="nav-link text-gray-300 hover:text-blue-400 font-medium">Contact</a></li>
+                </ul>
+            </nav>
+            
+            <div class="md:hidden flex items-center space-x-4">
+                <button id="mobile-menu-button" class="text-gray-300 hover:text-blue-400">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <button id="cart-button" class="text-gray-300 hover:text-blue-400 relative">
+                    <i class="fas fa-shopping-cart text-xl"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">0</span>
+                </button>
+                <button id="user-button" class="text-gray-300 hover:text-blue-400">
+                    <i class="fas fa-user text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div id="mobile-menu" class="hidden md:hidden bg-gray-700">
+            <ul class="px-5 py-3 space-y-3">
+                <li><a href="#home" class="block text-gray-300 hover:text-blue-400 py-2">Home</a></li>
+                <li><a href="#products" class="block text-gray-300 hover:text-blue-400 py-2">Products</a></li>
+                <li><a href="#deals" class="block text-gray-300 hover:text-blue-400 py-2">Deals</a></li>
+                <li><a href="#about" class="block text-gray-300 hover:text-blue-400 py-2">About</a></li>
+                <li><a href="#contact" class="block text-gray-300 hover:text-blue-400 py-2">Contact</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- User Profile Modal -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content bg-gray-800 text-white p-8 rounded-lg" style="max-width: 500px;">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">My Profile</h2>
+                <button id="close-profile" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div id="profile-content">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-400 mb-2">Name</label>
+                        <input type="text" id="profile-name" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-2">Email</label>
+                        <input type="email" id="profile-email" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-2">Phone</label>
+                        <input type="tel" id="profile-phone" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-2">Address</label>
+                        <textarea id="profile-address" rows="3" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-2">Member Since</label>
+                        <p id="profile-created" class="text-gray-400"></p>
+                    </div>
+                    <button id="update-profile" class="w-full bg-blue-600 text-white py-2 rounded font-bold hover:bg-blue-500 transition">Update Profile</button>
+                    <button id="my-orders-btn" class="w-full bg-purple-600 text-white py-2 rounded font-bold hover:bg-purple-500 transition mt-4" style="display: none;">
+                        <i class="fas fa-shopping-bag mr-2"></i> My Orders
+                    </button>
+                    <button id="logout-from-profile" class="w-full bg-red-600 text-white py-2 rounded font-bold hover:bg-red-500 transition mt-4">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order History Modal -->
+    <div id="order-history-modal" class="modal">
+        <div class="modal-content bg-gray-800 text-white p-8 rounded-lg" style="max-width: 800px; max-height: 80vh; overflow-y: auto;">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">My Orders</h2>
+                <button id="close-orders-modal" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div id="orders-list" class="space-y-4">Loading orders...</div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div id="admin-modal" class="modal">
+        <div class="modal-content bg-gray-800 text-white p-8 rounded-lg" style="max-width: 800px; max-height: 80vh; overflow-y: auto;">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Admin Panel - Manage Products</h2>
+                <button id="close-admin" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div class="mb-8 p-4 bg-gray-700 rounded-lg">
+                <h3 class="text-xl font-bold mb-4">Add New Product</h3>
+                <form id="add-product-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" id="prod-name" placeholder="Product Name" required class="px-3 py-2 bg-gray-600 rounded text-white">
+                    <input type="number" id="prod-price" placeholder="Price" required class="px-3 py-2 bg-gray-600 rounded text-white">
+                    <input type="number" id="prod-original" placeholder="Original Price" class="px-3 py-2 bg-gray-600 rounded text-white">
+                    <input type="text" id="prod-image" placeholder="Image URL" class="px-3 py-2 bg-gray-600 rounded text-white">
+                    <select id="prod-category" class="px-3 py-2 bg-gray-600 rounded text-white">
+                        <option value="audio">Audio</option>
+                        <option value="gaming">Gaming</option>
+                        <option value="wearables">Wearables</option>
+                        <option value="accessories">Accessories</option>
+                    </select>
+                    <textarea id="prod-desc" placeholder="Description" rows="2" class="px-3 py-2 bg-gray-600 rounded text-white col-span-2"></textarea>
+                    <button type="submit" class="bg-green-600 text-white py-2 rounded hover:bg-green-500 transition col-span-2">Add Product</button>
+                </form>
+            </div>
+            <h3 class="text-xl font-bold mb-4">Manage Products</h3>
+            <div id="admin-products-list" class="space-y-4 max-h-96 overflow-y-auto"></div>
+            <button id="dashboard-btn" class="w-full bg-purple-600 text-white py-2 rounded font-bold hover:bg-purple-500 transition mt-4">
+                <i class="fas fa-chart-line mr-2"></i> Admin Dashboard
+            </button>
+            <button id="logout-from-admin" class="w-full bg-red-600 text-white py-2 rounded font-bold hover:bg-red-500 transition mt-6">
+                <i class="fas fa-sign-out-alt mr-2"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard Modal -->
+    <div id="admin-dashboard-modal" class="modal">
+        <div class="modal-content bg-gray-800 text-white p-8 rounded-lg" style="max-width: 1000px; max-height: 80vh; overflow-y: auto;">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Admin Dashboard</h2>
+                <button id="close-dashboard" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div class="flex border-b border-gray-700 mb-6">
+                <button id="tab-users" class="px-4 py-2 text-blue-400 border-b-2 border-blue-400">Users</button>
+                <button id="tab-orders" class="px-4 py-2 text-gray-400 hover:text-white">All Orders</button>
+            </div>
+            <div id="users-list" class="space-y-4"></div>
+            <div id="all-orders-list" style="display: none;" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- Edit Product Popup Modal -->
+    <div id="edit-product-modal" class="modal">
+        <div class="modal-content bg-gray-800 text-white p-8 rounded-lg" style="max-width: 600px;">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Edit Product</h2>
+                <button id="close-edit-product" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <form id="edit-product-form" class="space-y-4">
+                <input type="hidden" id="edit-product-id">
+                <div>
+                    <label class="block text-gray-400 mb-2">Product Name</label>
+                    <input type="text" id="edit-product-name" required class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-400 mb-2">Price</label>
+                        <input type="number" id="edit-product-price" required class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-2">Original Price</label>
+                        <input type="number" id="edit-product-original" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-gray-400 mb-2">Category</label>
+                    <select id="edit-product-category" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                        <option value="audio">Audio</option>
+                        <option value="gaming">Gaming</option>
+                        <option value="wearables">Wearables</option>
+                        <option value="accessories">Accessories</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-gray-400 mb-2">Image URL</label>
+                    <input type="text" id="edit-product-image" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                </div>
+                <div>
+                    <label class="block text-gray-400 mb-2">Description</label>
+                    <textarea id="edit-product-desc" rows="3" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white"></textarea>
+                </div>
+                <div class="flex gap-4">
+                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded hover:bg-blue-500">Save Changes</button>
+                    <button type="button" id="cancel-edit" class="flex-1 bg-gray-600 text-white py-2 rounded hover:bg-gray-500">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-overlay" class="cart-overlay"></div>
+    <div id="cart-sidebar" class="cart-sidebar">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-white">Your Cart</h2>
+                <button id="close-cart" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div id="cart-items" class="space-y-4 max-h-[60vh] overflow-y-auto">
+                <div class="text-center text-gray-400 py-8">Your cart is empty</div>
+            </div>
+            <div class="border-t border-gray-700 mt-6 pt-6">
+                <div class="flex justify-between text-xl font-bold text-white mb-4">
+                    <span>Total:</span>
+                    <span id="cart-total">Rs. 0</span>
+                </div>
+                <button id="checkout-btn" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-500 transition">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login/Signup Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content p-8 rounded-lg">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="auth-title" class="text-2xl font-bold text-white">Login</h2>
+                <button id="close-modal" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div id="login-form-container">
+                <form id="login-form">
+                    <div class="mb-4">
+                        <label class="block text-gray-300 mb-2">Email</label>
+                        <input type="email" id="login-email" required class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-300 mb-2">Password</label>
+                        <input type="password" id="login-password" required class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded font-bold hover:bg-blue-500 transition">Login</button>
+                </form>
+                <p class="text-center mt-4 text-gray-400">Don't have an account? <button id="show-signup" class="text-blue-400 hover:underline">Sign Up</button></p>
+            </div>
+            <div id="signup-form-container" style="display: none;">
+                <form id="signup-form">
+                    <div class="mb-4">
+                        <label class="block text-gray-300 mb-2">Name</label>
+                        <input type="text" id="signup-name" required class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-300 mb-2">Email</label>
+                        <input type="email" id="signup-email" required class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-300 mb-2">Password</label>
+                        <input type="password" id="signup-password" required class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded font-bold hover:bg-blue-500 transition">Sign Up</button>
+                </form>
+                <p class="text-center mt-4 text-gray-400">Already have an account? <button id="show-login" class="text-blue-400 hover:underline">Login</button></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="modal">
+        <div class="modal-content p-8 rounded-lg" style="max-width: 600px;">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-white">Checkout</h2>
+                <button id="close-checkout" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <form id="checkout-form">
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Full Name</label>
+                    <input type="text" id="checkout-name" required class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Phone Number</label>
+                    <input type="tel" id="checkout-phone" required class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Shipping Address</label>
+                    <textarea id="checkout-address" required rows="3" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Payment Method</label>
+                    <select id="checkout-payment" required class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                        <option value="cod">Cash on Delivery</option>
+                        <option value="credit_card">Credit Card</option>
+                        <option value="jazzcash">JazzCash</option>
+                        <option value="easypaisa">EasyPaisa</option>
+                    </select>
+                </div>
+                <div id="payment-details" class="mb-4" style="display: none;">
+                    <label class="block text-gray-300 mb-2">Payment Details</label>
+                    <input type="text" id="payment-info" placeholder="Card/Account details" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Delivery Notes (Optional)</label>
+                    <textarea id="checkout-notes" rows="2" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-green-600 text-white py-3 rounded font-bold hover:bg-green-500 transition">Place Order</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        <section id="home" class="container mx-auto my-5 relative overflow-hidden h-[500px] rounded-lg shadow-xl">
+            <div class="banner-slide active" style="background-image: linear-gradient(to right, rgba(17, 24, 39, 0.9), rgba(17, 24, 39, 0.6)), url('https://images.unsplash.com/photo-1593642632823-8f785ba67e45?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');">
+                <div class="absolute bottom-12 left-12 text-white max-w-lg drop-shadow-md fade-in">
+                    <h1 class="text-5xl font-bold mb-4">GAMING LAPTOP DEALS</h1>
+                    <p class="text-xl mb-6">Powerful machines with RTX graphics and high refresh rate displays</p>
+                    <a href="#products" class="inline-block px-8 py-3 bg-blue-600 text-white font-bold rounded-full hover:bg-blue-500 hover:-translate-y-1 transition-all duration-300 shadow-lg hover:shadow-xl">Shop Now</a>
+                </div>
+                <div class="offer-tag absolute top-5 right-5 bg-blue-600 text-white px-4 py-2 rounded-full font-bold text-sm" style="top: 0.5rem; right: 0.5rem; padding: 0.25rem 0.6rem; font-size: 0.7rem;">UP TO 30% OFF</div>
+            </div>
+            <div class="banner-slide" style="background-image: linear-gradient(to right, rgba(17, 24, 39, 0.9), rgba(17, 24, 39, 0.6)), url('https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');">
+                <div class="absolute bottom-12 left-12 text-white max-w-lg drop-shadow-md fade-in">
+                    <h1 class="text-5xl font-bold mb-4">FLAGSHIP SMARTPHONES</h1>
+                    <p class="text-xl mb-6">Latest models with cutting-edge cameras and processors</p>
+                    <a href="#products" class="inline-block px-8 py-3 bg-blue-600 text-white font-bold rounded-full hover:bg-blue-500 hover:-translate-y-1 transition-all duration-300 shadow-lg hover:shadow-xl">Explore</a>
+                </div>
+                <div class="offer-tag absolute top-5 right-5 bg-blue-600 text-white px-4 py-2 rounded-full font-bold text-sm" style="top: 0.5rem; right: 0.5rem; padding: 0.25rem 0.6rem; font-size: 0.7rem;">NEW ARRIVALS</div>
+            </div>
+            <div class="banner-slide" style="background-image: linear-gradient(to right, rgba(17, 24, 39, 0.9), rgba(17, 24, 39, 0.6)), url('https://images.unsplash.com/photo-1628911771814-5d61388efbf7?q=80&w=1374&auto=format&fit=crop');">
+                <div class="absolute bottom-12 left-12 text-white max-w-lg drop-shadow-md fade-in">
+                    <h1 class="text-5xl font-bold mb-4">PREMIUM ACCESSORIES</h1>
+                    <p class="text-xl mb-6">High-quality gadgets to complement your tech lifestyle</p>
+                    <a href="#products" class="inline-block px-8 py-3 bg-blue-600 text-white font-bold rounded-full hover:bg-blue-500 hover:-translate-y-1 transition-all duration-300 shadow-lg hover:shadow-xl">View Collection</a>
+                </div>
+                <div class="offer-tag absolute top-5 right-5 bg-blue-600 text-white px-4 py-2 rounded-full font-bold text-sm" style="top: 0.5rem; right: 0.5rem; padding: 0.25rem 0.6rem; font-size: 0.7rem;">BUNDLE DEALS</div>
+            </div>
+        </section>
+
+        <section id="products" class="py-16 bg-gray-800">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center mb-12 fade-in text-white">Featured Products</h2>
+                <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"></div>
+            </div>
+        </section>
+
+        <section id="deals" class="py-16 bg-gray-900">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center mb-12 fade-in text-white">Hot Deals</h2>
+                <div id="deals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            </div>
+        </section>
+
+        <section id="about" class="py-16 bg-gray-800">
+            <div class="container mx-auto px-4">
+                <div class="text-center max-w-3xl mx-auto fade-in">
+                    <h2 class="text-3xl font-bold mb-6 text-white">About Twin Gadget</h2>
+                    <p class="text-gray-400 mb-8">We are Pakistan's premier destination for cutting-edge technology at affordable prices. Our mission is to bring the latest gadgets to tech enthusiasts without the premium price tag.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
+                        <div class="bg-gray-700 p-6 rounded-lg shadow-lg transform hover:scale-105 transition duration-300">
+                            <div class="text-blue-400 text-4xl mb-4"><i class="fas fa-bolt"></i></div>
+                            <h3 class="text-xl font-bold mb-2 text-white">Fast Delivery</h3>
+                            <p class="text-gray-400">Receive your products within 2-3 working days across Pakistan</p>
+                        </div>
+                        <div class="bg-gray-700 p-6 rounded-lg shadow-lg transform hover:scale-105 transition duration-300">
+                            <div class="text-blue-400 text-4xl mb-4"><i class="fas fa-shield-alt"></i></div>
+                            <h3 class="text-xl font-bold mb-2 text-white">Quality Assurance</h3>
+                            <p class="text-gray-400">All products come with 1 year warranty and 7-day return policy</p>
+                        </div>
+                        <div class="bg-gray-700 p-6 rounded-lg shadow-lg transform hover:scale-105 transition duration-300">
+                            <div class="text-blue-400 text-4xl mb-4"><i class="fas fa-headset"></i></div>
+                            <h3 class="text-xl font-bold mb-2 text-white">24/7 Support</h3>
+                            <p class="text-gray-400">Our customer support team is always ready to assist you</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="py-16 bg-gray-900">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center mb-12 fade-in text-white">Contact Us</h2>
+                <div class="flex flex-col md:flex-row gap-8">
+                    <div class="md:w-1/2 fade-in">
+                        <div class="bg-gray-800 p-8 rounded-lg shadow-lg">
+                            <h3 class="text-xl font-bold mb-6 text-white">Get in Touch</h3>
+                            <form id="contact-form" class="space-y-4">
+                                <div><label for="name" class="block text-gray-400 mb-2">Your Name</label><input type="text" id="name" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white"></div>
+                                <div><label for="email" class="block text-gray-400 mb-2">Email Address</label><input type="email" id="email" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white"></div>
+                                <div><label for="subject" class="block text-gray-400 mb-2">Subject</label><input type="text" id="subject" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white"></div>
+                                <div><label for="message" class="block text-gray-400 mb-2">Message</label><textarea id="message" rows="4" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white"></textarea></div>
+                                <button type="submit" class="w-full px-6 py-3 bg-blue-600 text-white font-bold rounded hover:bg-blue-500 transition">Send Message</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 fade-in">
+                        <div class="bg-gray-800 p-8 rounded-lg shadow-lg h-full">
+                            <h3 class="text-xl font-bold mb-6 text-white">Contact Information</h3>
+                            <div class="space-y-6">
+                                <div class="flex items-start"><div class="text-blue-400 text-xl mr-4 mt-1"><i class="fas fa-map-marker-alt"></i></div><div><h4 class="font-bold mb-1 text-white">Our Location</h4><p class="text-gray-400">123 Tech Street, Gadget Town, Karachi, Pakistan</p></div></div>
+                                <div class="flex items-start"><div class="text-blue-400 text-xl mr-4 mt-1"><i class="fas fa-phone-alt"></i></div><div><h4 class="font-bold mb-1 text-white">Phone Numbers</h4><p class="text-gray-400">+92 300 1234567<br>+92 321 7654321</p></div></div>
+                                <div class="flex items-start"><div class="text-blue-400 text-xl mr-4 mt-1"><i class="fas fa-envelope"></i></div><div><h4 class="font-bold mb-1 text-white">Email Address</h4><p class="text-gray-400">info@twingadget.com<br>support@twingadget.com</p></div></div>
+                                <div class="flex items-start"><div class="text-blue-400 text-xl mr-4 mt-1"><i class="fas fa-clock"></i></div><div><h4 class="font-bold mb-1 text-white">Working Hours</h4><p class="text-gray-400">Monday - Friday: 9AM to 6PM<br>Saturday: 10AM to 4PM</p></div></div>
+                            </div>
+                            <div class="mt-8"><h4 class="font-bold mb-4 text-white">Follow Us</h4><div class="flex space-x-4"><a href="#" class="text-gray-400 hover:text-blue-400 text-2xl"><i class="fab fa-facebook-f"></i></a><a href="#" class="text-gray-400 hover:text-blue-400 text-2xl"><i class="fab fa-twitter"></i></a><a href="#" class="text-gray-400 hover:text-blue-400 text-2xl"><i class="fab fa-instagram"></i></a><a href="#" class="text-gray-400 hover:text-blue-400 text-2xl"><i class="fab fa-youtube"></i></a></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div><h4 class="font-bold text-xl mb-4">Twin Gadget</h4><p class="text-gray-400 mb-4">Your one-stop shop for premium tech at affordable prices.</p><div class="flex space-x-4"><a href="#" class="text-gray-400 hover:text-blue-400"><i class="fab fa-facebook-f"></i></a><a href="#" class="text-gray-400 hover:text-blue-400"><i class="fab fa-twitter"></i></a><a href="#" class="text-gray-400 hover:text-blue-400"><i class="fab fa-instagram"></i></a><a href="#" class="text-gray-400 hover:text-blue-400"><i class="fab fa-youtube"></i></a></div></div>
+                <div><h4 class="font-bold text-xl mb-4">Quick Links</h4><ul class="space-y-2"><li><a href="#home" class="text-gray-400 hover:text-blue-400">Home</a></li><li><a href="#products" class="text-gray-400 hover:text-blue-400">Products</a></li><li><a href="#deals" class="text-gray-400 hover:text-blue-400">Deals</a></li><li><a href="#about" class="text-gray-400 hover:text-blue-400">About Us</a></li><li><a href="#contact" class="text-gray-400 hover:text-blue-400">Contact</a></li></ul></div>
+                <div><h4 class="font-bold text-xl mb-4">Customer Service</h4><ul class="space-y-2"><li><a href="#" class="text-gray-400 hover:text-blue-400">FAQs</a></li><li><a href="#" class="text-gray-400 hover:text-blue-400">Shipping Policy</a></li><li><a href="#" class="text-gray-400 hover:text-blue-400">Return Policy</a></li><li><a href="#" class="text-gray-400 hover:text-blue-400">Privacy Policy</a></li><li><a href="#" class="text-gray-400 hover:text-blue-400">Terms of Service</a></li></ul></div>
+                <div><h4 class="font-bold text-xl mb-4">Newsletter</h4><p class="text-gray-400 mb-4">Subscribe to get updates on new products and special offers!</p><form class="flex"><input type="email" placeholder="Your email" class="px-4 py-2 bg-gray-700 text-white rounded-l focus:outline-none focus:ring-2 focus:ring-blue-500 w-full"><button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-r hover:bg-blue-500"><i class="fas fa-paper-plane"></i></button></form></div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400"><p>&copy; 2023 Twin Gadget. All rights reserved.</p></div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
